@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = "memosync-ui-" + scope;
-const cacheName = prefix + "9";
+const cacheName = prefix + "11";
 const files = ["icon-192.png", "icon-512.png", "manifest.webmanifest"].map(name => scope + name);
 
 self.addEventListener("install", event => event.waitUntil((async () => {
@@ -18,6 +18,32 @@ self.addEventListener("activate", event => event.waitUntil((async () => {
     if (name.startsWith(prefix) && name !== cacheName) await caches.delete(name);
   await self.clients.claim();
 })()));
+
+
+self.addEventListener("push", event => event.waitUntil((async()=>{
+  const notice=event.data?.json();
+  const cache=await caches.open("memosync-alert-device");
+  const id=await (await cache.match(scope+"active-device"))?.text();
+  if(!id||id!==notice?.device||!Number.isFinite(notice.start)||notice.start<=Date.now())return;
+  const minutes=Math.ceil((notice.start-Date.now())/60000);
+  await self.registration.showNotification(notice.title,{
+    body:(notice.sport?"경기":"일정")+" 시작 "+minutes+"분 전",
+    tag:notice.tag,icon:scope+"icon-192.png",data:{start:notice.start}
+  });
+})()));
+self.addEventListener("notificationclick",event=>{
+  event.notification.close();
+  const start=event.notification.data?.start;
+  if(!Number.isFinite(start))return;
+  event.waitUntil((async()=>{
+    const windows=await self.clients.matchAll({type:"window"});
+    const page=windows.find(w=>w.url.startsWith(scope));
+    if(page){
+      await page.focus();
+      page.postMessage({action:"show-calendar",start});
+    }else await self.clients.openWindow(scope+"?calendar="+start);
+  })());
+});
 
 self.addEventListener("fetch", event => {
   const request = event.request;
