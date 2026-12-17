@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = "memosync-ui-" + scope;
-const cacheName = prefix + "8";
+const cacheName = prefix + "9";
 const files = ["icon-192.png", "icon-512.png", "manifest.webmanifest"].map(name => scope + name);
 
 self.addEventListener("install", event => event.waitUntil((async () => {
