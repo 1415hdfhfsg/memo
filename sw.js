@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = "memosync-ui-" + scope;
-const cacheName = prefix + "4";
+const cacheName = prefix + "5";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
